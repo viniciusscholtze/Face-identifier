@@ -1,42 +1,42 @@
 # Face Identifier
 
-## Summary
+## Resumo
 
-Face Identifier uses your webcam to detect a face in real time and recognize its facial expression (happy, sad, angry, surprised, fearful, disgusted or neutral), displaying a matching emoji on screen. The long-term goal is to go beyond emojis and react to detected expressions with memes.
+O Face Identifier usa a webcam para detectar um rosto em tempo real e reconhecer sua expressão facial (feliz, triste, raiva, surpresa, medo, nojo ou neutro), exibindo um emoji correspondente na tela. O objetivo futuro é ir além dos emojis e reagir às expressões detectadas com memes.
 
-## Description
+## Descrição
 
-The app captures video from the webcam with OpenCV, detects faces using a Haar Cascade classifier, and classifies the dominant facial expression with a lightweight ONNX model (`emotion-ferplus`) run through OpenCV's DNN module — no TensorFlow/PyTorch required. The recognized expression is shown as a label over the face and as a hand-drawn emoji (no external emoji fonts/images needed) in the corner of the screen.
+O app captura vídeo da webcam com OpenCV, detecta rostos usando um classificador Haar Cascade, e classifica a expressão facial dominante com um modelo ONNX leve (`emotion-ferplus`) executado via módulo DNN do OpenCV — sem precisar de TensorFlow/PyTorch. A expressão reconhecida é exibida como um texto sobre o rosto e como um emoji desenhado (sem depender de fontes ou imagens externas de emoji) no canto da tela.
 
-### Current features
+### Funcionalidades atuais
 
-- Real-time face detection via webcam
-- Facial expression recognition (7 classes: anger, disgust, fear, happiness, sadness, surprise, neutral)
-- On-screen emoji matching the detected expression, drawn procedurally with OpenCV primitives
-- Lightweight, fully local/offline inference — no cloud API calls
+- Detecção de rosto em tempo real pela webcam
+- Reconhecimento de expressão facial (7 classes: raiva, nojo, medo, felicidade, tristeza, surpresa, neutro)
+- Emoji na tela correspondente à expressão detectada, desenhado proceduralmente com primitivas do OpenCV
+- Inferência leve, 100% local/offline — sem chamadas a APIs na nuvem
 
 ### Roadmap
 
-- [ ] Swap/extend the emoji overlay with meme images matched to each detected expression
-- [ ] Overlay the reaction (emoji/meme) directly on top of the detected face instead of a fixed screen corner
-- [ ] Support multiple faces at once, each with its own reaction
-- [ ] Simple way to customize which meme/image maps to each expression
+- [ ] Trocar/complementar os emojis por imagens de memes de acordo com cada expressão detectada
+- [ ] Sobrepor a reação (emoji/meme) diretamente sobre o rosto detectado, em vez de um canto fixo da tela
+- [ ] Suportar múltiplos rostos ao mesmo tempo, cada um com sua própria reação
+- [ ] Forma simples de personalizar qual meme/imagem corresponde a cada expressão
 
-## Tech stack
+## Tecnologias
 
 - Python
-- OpenCV (face detection + DNN inference)
-- ONNX (`emotion-ferplus` model) for expression classification
+- OpenCV (detecção de rosto + inferência DNN)
+- ONNX (modelo `emotion-ferplus`) para classificação de expressão
 
-## Project structure
+## Estrutura do projeto
 
-- `main.py` — webcam capture loop, face detection, and on-screen overlay
-- `emotion_model.py` — loads the ONNX model and predicts the dominant expression for a detected face
-- `emoji_draw.py` — procedurally draws the emoji for each expression
-- `modelos/` — ONNX model weights
-- `requirements.txt` — Python dependencies
+- `main.py` — loop de captura da webcam, detecção de rosto e sobreposição na tela
+- `emotion_model.py` — carrega o modelo ONNX e prevê a expressão dominante de um rosto detectado
+- `emoji_draw.py` — desenha proceduralmente o emoji de cada expressão
+- `modelos/` — pesos do modelo ONNX
+- `requirements.txt` — dependências do Python
 
-## Setup
+## Instalação
 
 ```bash
 python -m venv .venv
@@ -44,10 +44,10 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Run
+## Execução
 
 ```bash
 python main.py
 ```
 
-Press `q` with the webcam window focused to quit.
+Pressione `q` com a janela da webcam em foco para sair.
