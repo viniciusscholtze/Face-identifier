@@ -30,6 +30,23 @@ _MAPA_EXPRESSAO = {
     "contempt": "disgust",  # sem emoji próprio: reaproveita o de nojo (mais parecido)
 }
 
+# O modelo tende a "chutar" neutro na maior parte do tempo, mesmo quando a
+# expressão já é bem perceptível (rosto parado em repouso também parece
+# "neutro" pra ele). Pra deixar a detecção mais sensível às outras expressões,
+# a probabilidade de "neutral" é reduzida antes de escolher a vencedora -
+# assim qualquer expressão um pouco mais forte já é suficiente pra aparecer.
+_PESO_POR_CLASSE = {
+    "neutral": 0.45,
+    "happiness": 1.0,
+    "surprise": 1.0,
+    "sadness": 1.0,
+    "anger": 1.0,
+    "disgust": 1.0,
+    "fear": 1.0,
+    "contempt": 1.0,
+}
+_PESOS = np.array([_PESO_POR_CLASSE[rotulo] for rotulo in _ROTULOS_MODELO], dtype=np.float32)
+
 
 class ReconhecedorEmocao:
     def __init__(self, caminho_modelo: str = _CAMINHO_MODELO):
@@ -65,6 +82,6 @@ class ReconhecedorEmocao:
         exp_scores = np.exp(saida - np.max(saida))
         probabilidades = exp_scores / exp_scores.sum()
 
-        indice = int(np.argmax(probabilidades))
+        indice = int(np.argmax(probabilidades * _PESOS))
         rotulo_modelo = _ROTULOS_MODELO[indice]
         return _MAPA_EXPRESSAO[rotulo_modelo]

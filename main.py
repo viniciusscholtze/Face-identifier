@@ -14,8 +14,9 @@ from emoji_draw import sobrepor_bgra
 from emotion_model import ReconhecedorEmocao
 from reaction_loader import CarregadorReacoes
 
-# A cada quantos frames a análise de emoção é refeita.
-INTERVALO_ANALISE = 5
+# A cada quantos frames a análise de emoção é refeita. Um valor baixo deixa a
+# troca de emoji mais sensível/rápida a mudanças de expressão.
+INTERVALO_ANALISE = 2
 
 # Tamanho (em pixels) da reação (emoji/meme) exibida no canto da tela.
 TAMANHO_REACAO = 160
