@@ -6,6 +6,8 @@ Uso:
 Pressione "q" para sair.
 """
 
+import random
+
 import cv2
 
 from emoji_draw import sobrepor_bgra
@@ -82,6 +84,10 @@ def main():
 
     emocao_atual = "neutral"
     contador_frames = 0
+    # Variante de imagem sorteada para a expressão atual (ex.: a versão
+    # normal ou a "_fun" de um mesmo rosto). Só sorteia de novo quando a
+    # expressão detectada muda, pra não ficar trocando de imagem a cada frame.
+    variante_atual = random.choice(reacoes.variantes(emocao_atual))
 
     while True:
         ok, frame = captura.read()
@@ -98,7 +104,10 @@ def main():
 
         contador_frames += 1
         if rostos and contador_frames % INTERVALO_ANALISE == 0:
-            emocao_atual = reconhecedor.prever(frame, rostos[0])
+            nova_emocao = reconhecedor.prever(frame, rostos[0])
+            if nova_emocao != emocao_atual:
+                emocao_atual = nova_emocao
+                variante_atual = random.choice(reacoes.variantes(emocao_atual))
 
         if rostos:
             x, y, w, h = rostos[0]
@@ -108,7 +117,7 @@ def main():
 
         # Reação (emoji ou meme) fixa no canto superior direito da tela.
         # TODO: no futuro, sobrepor direto no rosto detectado em vez de posição fixa.
-        reacao = reacoes.obter(emocao_atual, TAMANHO_REACAO)
+        reacao = reacoes.obter(variante_atual, TAMANHO_REACAO)
         margem = 20
         pos_x = frame.shape[1] - TAMANHO_REACAO - margem
         pos_y = margem

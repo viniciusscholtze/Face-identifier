@@ -13,6 +13,7 @@ O app captura vídeo da webcam com OpenCV, detecta rostos usando um classificado
 - Detecção de rosto em tempo real pela webcam, otimizada para rodar mais rápido
 - Reconhecimento de expressão facial (7 classes: raiva, nojo, medo, felicidade, tristeza, surpresa, neutro)
 - Menu inicial para escolher entre modo **Emojis** (imagens do conjunto Twemoji) ou modo **Memes** (imagens próprias do usuário)
+- Cada expressão tem uma variante extra mais engraçada/exagerada (ex.: 🤡 para surpresa), sorteada toda vez que a expressão é detectada de novo
 - Fallback automático: se faltar a imagem de uma expressão na pasta de memes, usa um emoji desenhado no lugar
 - Inferência leve, 100% local/offline — sem chamadas a APIs na nuvem
 
