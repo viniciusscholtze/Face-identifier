@@ -36,13 +36,13 @@ _MAPA_EXPRESSAO = {
 # a probabilidade de "neutral" é reduzida antes de escolher a vencedora -
 # assim qualquer expressão um pouco mais forte já é suficiente pra aparecer.
 _PESO_POR_CLASSE = {
-    "neutral": 0.45,
+    "neutral": 0.35,
     "happiness": 1.0,
     "surprise": 1.0,
-    "sadness": 1.0,
-    "anger": 1.0,
+    "sadness": 1.7,
+    "anger": 1.7,
     "disgust": 1.0,
-    "fear": 1.0,
+    "fear": 1.8,
     "contempt": 1.0,
 }
 _PESOS = np.array([_PESO_POR_CLASSE[rotulo] for rotulo in _ROTULOS_MODELO], dtype=np.float32)
