@@ -2,7 +2,7 @@
 
 ## Resumo
 
-O Face Identifier usa a webcam para detectar um rosto em tempo real e reconhecer sua expressão facial (feliz, triste, raiva, surpresa, medo, nojo ou neutro), exibindo um emoji ou meme correspondente na tela. Ao abrir, você escolhe o modo: emojis ou memes.
+O Face Identifier usa a webcam para detectar um rosto em tempo real e reconhecer sua expressão facial (feliz, triste, raiva, surpresa, medo, nojo, desdém ou neutro), exibindo um emoji ou meme correspondente na tela. Ao abrir, você escolhe o modo: emojis ou memes.
 
 ## Descrição
 
@@ -11,7 +11,9 @@ O app captura vídeo da webcam com OpenCV, detecta rostos usando um classificado
 ### Funcionalidades atuais
 
 - Detecção de rosto em tempo real pela webcam, otimizada para rodar mais rápido
-- Reconhecimento de expressão facial (7 classes: raiva, nojo, medo, felicidade, tristeza, surpresa, neutro)
+- Reconhecimento de expressão facial (8 classes: raiva, nojo, medo, felicidade, tristeza, surpresa, desdém e neutro)
+- Ajustes de sensibilidade para reduzir o viés do modelo em favor de "neutro"/"feliz": equalização de histograma no recorte do rosto, corte de margem (menos fundo/cabelo) e pesos por classe reforçando as expressões mais sutis
+- Tecla `d` (com a janela em foco) mostra as probabilidades cruas de cada expressão, útil para depurar a detecção
 - Menu inicial para escolher entre modo **Emojis** (imagens do conjunto Twemoji) ou modo **Memes** (imagens próprias do usuário)
 - Cada expressão tem uma variante extra mais engraçada/exagerada (ex.: 🤡 para surpresa), sorteada toda vez que a expressão é detectada de novo
 - Fallback automático: se faltar a imagem de uma expressão na pasta de memes, usa um emoji desenhado no lugar

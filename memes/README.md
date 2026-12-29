@@ -9,5 +9,6 @@ Coloque aqui as imagens de meme usadas no modo "Memes", uma por expressão, com 
 - `sad.png`
 - `surprise.png`
 - `neutral.png`
+- `contempt.png`
 
 Formato recomendado: PNG com fundo transparente (canal alfa). Se faltar a imagem de alguma expressão, o app usa um emoji desenhado como alternativa automática.

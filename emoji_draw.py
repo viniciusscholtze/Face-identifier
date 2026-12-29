@@ -11,7 +11,7 @@ import numpy as np
 COR_ROSTO = (0, 210, 255)   # BGR
 COR_TRACO = (30, 30, 30)    # quase preto
 
-EXPRESSOES = ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral"]
+EXPRESSOES = ["angry", "disgust", "fear", "happy", "sad", "surprise", "neutral", "contempt"]
 
 
 def _base(tamanho: int) -> np.ndarray:
@@ -105,6 +105,18 @@ def emoji_neutral(tamanho=200):
     return img
 
 
+def emoji_contempt(tamanho=200):
+    """Rostinho de desdém: um olho normal, outro meio fechado, boca torta."""
+    img = _base(tamanho)
+    cx, cy = tamanho // 2, tamanho // 2
+    ex, dx, ey = _olhos(img, (cx, cy), int(-tamanho * 0.08), int(tamanho * 0.05))
+    cv2.line(img, (ex - int(tamanho * 0.05), ey), (ex + int(tamanho * 0.05), ey),
+              (*COR_TRACO, 255), 3, cv2.LINE_AA)
+    cv2.ellipse(img, (cx, int(cy + tamanho * 0.2)), (int(tamanho * 0.18), int(tamanho * 0.08)),
+                10, 10, 170, (*COR_TRACO, 255), 4, cv2.LINE_AA)
+    return img
+
+
 _GERADORES = {
     "happy": emoji_happy,
     "sad": emoji_sad,
@@ -113,6 +125,7 @@ _GERADORES = {
     "fear": emoji_fear,
     "disgust": emoji_disgust,
     "neutral": emoji_neutral,
+    "contempt": emoji_contempt,
 }
 
 

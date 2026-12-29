@@ -27,25 +27,32 @@ _MAPA_EXPRESSAO = {
     "anger": "angry",
     "disgust": "disgust",
     "fear": "fear",
-    "contempt": "disgust",  # sem emoji próprio: reaproveita o de nojo (mais parecido)
+    "contempt": "contempt",
 }
 
-# O modelo tende a "chutar" neutro na maior parte do tempo, mesmo quando a
-# expressão já é bem perceptível (rosto parado em repouso também parece
-# "neutro" pra ele). Pra deixar a detecção mais sensível às outras expressões,
-# a probabilidade de "neutral" é reduzida antes de escolher a vencedora -
-# assim qualquer expressão um pouco mais forte já é suficiente pra aparecer.
+# O modelo tende a "chutar" neutro ou feliz na maior parte do tempo, mesmo
+# quando a expressão já é bem perceptível (rosto parado em repouso também
+# parece "neutro" pra ele). Pra deixar a detecção mais sensível às outras
+# expressões, a probabilidade de "neutral" é reduzida e as mais "sutis"
+# (raiva, medo, tristeza, surpresa) são reforçadas antes de escolher a
+# vencedora - assim qualquer sinal um pouco mais forte já é suficiente.
 _PESO_POR_CLASSE = {
-    "neutral": 0.35,
-    "happiness": 1.0,
-    "surprise": 1.0,
-    "sadness": 1.7,
-    "anger": 1.7,
-    "disgust": 1.0,
-    "fear": 1.8,
-    "contempt": 1.0,
+    "neutral": 0.3,
+    "happiness": 0.9,
+    "surprise": 1.4,
+    "sadness": 1.8,
+    "anger": 1.9,
+    "disgust": 1.1,
+    "fear": 2.0,
+    "contempt": 1.1,
 }
 _PESOS = np.array([_PESO_POR_CLASSE[rotulo] for rotulo in _ROTULOS_MODELO], dtype=np.float32)
+
+# Margem (fração de cada lado) cortada da caixa do rosto antes de analisar: a
+# caixa do Haar Cascade costuma sobrar testa/cabelo/fundo, o que "dilui" os
+# traços finos de expressões como raiva e medo. Focar mais no centro do rosto
+# ajuda o modelo a captar esses traços.
+_MARGEM_CORTE = 0.08
 
 
 class ReconhecedorEmocao:
@@ -61,6 +68,9 @@ class ReconhecedorEmocao:
         with open(caminho_modelo, "rb") as arquivo_modelo:
             dados_modelo = arquivo_modelo.read()
         self._rede = cv2.dnn.readNetFromONNX(bytearray(dados_modelo))
+        # Probabilidades (0-1) da última previsão, por rótulo do modelo -
+        # exposta pra quem quiser mostrar na tela pra fins de depuração.
+        self.ultimas_probabilidades: dict[str, float] = {}
 
     def prever(self, frame_bgr: np.ndarray, rosto: tuple) -> str:
         """Recebe o frame completo e a caixa (x, y, w, h) do rosto.
@@ -68,11 +78,16 @@ class ReconhecedorEmocao:
         Retorna a chave da expressão dominante (compatível com emoji_draw).
         """
         x, y, w, h = rosto
-        recorte = frame_bgr[max(y, 0):y + h, max(x, 0):x + w]
+        corte_x, corte_y = int(w * _MARGEM_CORTE), int(h * _MARGEM_CORTE)
+        recorte = frame_bgr[max(y + corte_y, 0):y + h - corte_y,
+                             max(x + corte_x, 0):x + w - corte_x]
         if recorte.size == 0:
             return "neutral"
 
         cinza = cv2.cvtColor(recorte, cv2.COLOR_BGR2GRAY)
+        # Equalização de histograma: realça contraste/traços do rosto e deixa
+        # a previsão menos sensível à iluminação do ambiente.
+        cinza = cv2.equalizeHist(cinza)
         redimensionado = cv2.resize(cinza, (64, 64)).astype(np.float32)
         blob = redimensionado.reshape(1, 1, 64, 64)
 
@@ -81,6 +96,7 @@ class ReconhecedorEmocao:
 
         exp_scores = np.exp(saida - np.max(saida))
         probabilidades = exp_scores / exp_scores.sum()
+        self.ultimas_probabilidades = dict(zip(_ROTULOS_MODELO, probabilidades.tolist()))
 
         indice = int(np.argmax(probabilidades * _PESOS))
         rotulo_modelo = _ROTULOS_MODELO[indice]

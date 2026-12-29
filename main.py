@@ -36,7 +36,18 @@ TRADUCAO = {
     "sad": "Tristeza",
     "surprise": "Surpresa",
     "neutral": "Neutro",
+    "contempt": "Desdém",
 }
+
+
+def desenhar_probabilidades(frame, probabilidades: dict):
+    """Mostra as probabilidades cruas do modelo (modo depuração, tecla 'd')."""
+    y = 30
+    for rotulo, prob in sorted(probabilidades.items(), key=lambda item: -item[1]):
+        texto = f"{rotulo}: {prob * 100:.0f}%"
+        cv2.putText(frame, texto, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
+                    (255, 255, 255), 2, cv2.LINE_AA)
+        y += 24
 
 
 def escolher_modo() -> str:
@@ -85,6 +96,7 @@ def main():
 
     emocao_atual = "neutral"
     contador_frames = 0
+    mostrar_debug = False
     # Variante de imagem sorteada para a expressão atual (ex.: a versão
     # normal ou a "_fun" de um mesmo rosto). Só sorteia de novo quando a
     # expressão detectada muda, pra não ficar trocando de imagem a cada frame.
@@ -124,9 +136,15 @@ def main():
         pos_y = margem
         sobrepor_bgra(frame, reacao, pos_x, pos_y)
 
-        cv2.imshow("Identificador de expressoes - pressione 'q' para sair", frame)
-        if cv2.waitKey(1) & 0xFF == ord("q"):
+        if mostrar_debug:
+            desenhar_probabilidades(frame, reconhecedor.ultimas_probabilidades)
+
+        cv2.imshow("Identificador de expressoes - 'q' sai, 'd' mostra probabilidades", frame)
+        tecla = cv2.waitKey(1) & 0xFF
+        if tecla == ord("q"):
             break
+        if tecla == ord("d"):
+            mostrar_debug = not mostrar_debug
 
     captura.release()
     cv2.destroyAllWindows()
