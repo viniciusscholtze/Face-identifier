@@ -1,4 +1,4 @@
-"""Identifica rosto e expressao facial pela webcam e mostra um emoji na tela.
+"""Identifica rosto e expressao facial pela webcam e mostra um emoji/meme na tela.
 
 Uso:
     python main.py
@@ -8,14 +8,22 @@ Pressione "q" para sair.
 
 import cv2
 
-from emoji_draw import gerar_emoji, sobrepor_bgra
+from emoji_draw import sobrepor_bgra
 from emotion_model import ReconhecedorEmocao
+from reaction_loader import CarregadorReacoes
 
 # A cada quantos frames a análise de emoção é refeita.
 INTERVALO_ANALISE = 5
 
-# Tamanho (em pixels) do emoji exibido no canto da tela.
-TAMANHO_EMOJI = 160
+# Tamanho (em pixels) da reação (emoji/meme) exibida no canto da tela.
+TAMANHO_REACAO = 160
+
+# Tamanho mínimo (em pixels, na resolução original) para considerar algo um rosto.
+TAMANHO_MINIMO_ROSTO = 140
+
+# Fator de redução usado só para a detecção de rosto: processar uma imagem
+# menor deixa o Haar Cascade bem mais rápido, sem perder precisão perceptível.
+ESCALA_DETECCAO = 0.5
 
 TRADUCAO = {
     "angry": "Raiva",
@@ -28,11 +36,45 @@ TRADUCAO = {
 }
 
 
+def escolher_modo() -> str:
+    print("Escolha o modo de exibição:")
+    print("  1 - Emojis")
+    print("  2 - Memes")
+    escolha = input("Digite 1 ou 2 (padrão: 1): ").strip()
+    return "memes" if escolha == "2" else "emojis"
+
+
+def detectar_rostos(face_cascade, cinza):
+    """Detecta rostos numa versão reduzida da imagem (mais rápido) e devolve
+    as caixas já reescaladas para a resolução original."""
+    cinza_pequeno = cv2.resize(cinza, None, fx=ESCALA_DETECCAO, fy=ESCALA_DETECCAO)
+    tamanho_minimo_pequeno = (
+        int(TAMANHO_MINIMO_ROSTO * ESCALA_DETECCAO),
+        int(TAMANHO_MINIMO_ROSTO * ESCALA_DETECCAO),
+    )
+    rostos_pequenos = face_cascade.detectMultiScale(
+        cinza_pequeno, scaleFactor=1.1, minNeighbors=5, minSize=tamanho_minimo_pequeno
+    )
+    return [
+        (
+            int(x / ESCALA_DETECCAO),
+            int(y / ESCALA_DETECCAO),
+            int(w / ESCALA_DETECCAO),
+            int(h / ESCALA_DETECCAO),
+        )
+        for (x, y, w, h) in rostos_pequenos
+    ]
+
+
 def main():
+    modo = escolher_modo()
+    print(f"Modo selecionado: {modo}")
+
     face_cascade = cv2.CascadeClassifier(
         cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
     )
     reconhecedor = ReconhecedorEmocao()
+    reacoes = CarregadorReacoes(modo)
 
     captura = cv2.VideoCapture(0)
     if not captura.isOpened():
@@ -44,32 +86,33 @@ def main():
     while True:
         ok, frame = captura.read()
         if not ok:
+            print("Não foi possível ler da webcam (desconectada?). Encerrando.")
             break
 
         frame = cv2.flip(frame, 1)
         cinza = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        rostos = face_cascade.detectMultiScale(cinza, scaleFactor=1.1, minNeighbors=5, minSize=(140, 140))
+        rostos = detectar_rostos(face_cascade, cinza)
 
         for (x, y, w, h) in rostos:
             cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 210, 255), 2)
 
         contador_frames += 1
-        if len(rostos) > 0 and contador_frames % INTERVALO_ANALISE == 0:
-            emocao_atual = reconhecedor.prever(frame, tuple(rostos[0]))
+        if rostos and contador_frames % INTERVALO_ANALISE == 0:
+            emocao_atual = reconhecedor.prever(frame, rostos[0])
 
-        if len(rostos) > 0:
+        if rostos:
             x, y, w, h = rostos[0]
             texto = TRADUCAO.get(emocao_atual, emocao_atual)
             cv2.putText(frame, texto, (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.9,
                         (0, 210, 255), 2, cv2.LINE_AA)
 
-        # Emoji fixo no canto superior direito da tela (fácil de conferir/ajustar).
+        # Reação (emoji ou meme) fixa no canto superior direito da tela.
         # TODO: no futuro, sobrepor direto no rosto detectado em vez de posição fixa.
-        emoji = gerar_emoji(emocao_atual, tamanho=TAMANHO_EMOJI)
+        reacao = reacoes.obter(emocao_atual, TAMANHO_REACAO)
         margem = 20
-        pos_x = frame.shape[1] - TAMANHO_EMOJI - margem
+        pos_x = frame.shape[1] - TAMANHO_REACAO - margem
         pos_y = margem
-        sobrepor_bgra(frame, emoji, pos_x, pos_y)
+        sobrepor_bgra(frame, reacao, pos_x, pos_y)
 
         cv2.imshow("Identificador de expressoes - pressione 'q' para sair", frame)
         if cv2.waitKey(1) & 0xFF == ord("q"):
